@@ -5,6 +5,7 @@ import { connectDb } from "./db.js";
 import { menuRouter } from "./routes/menu.js";
 import { spicesRouter } from "./routes/spices.js";
 import { contactRouter } from "./routes/contact.js";
+import { ordersRouter } from "./routes/orders.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -26,6 +27,7 @@ app.get("/health", (_req, res) => {
 app.use("/menu", menuRouter);
 app.use("/spices", spicesRouter);
 app.use("/contact", contactRouter);
+app.use("/orders", ordersRouter);
 
 app.use((err, _req, res, _next) => {
   console.error(err);

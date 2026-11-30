@@ -113,8 +113,8 @@ export default function About() {
           {copy.about.heading}
         </PopHeading>
 
-        <p className="text-black text40 w-[45%] mt-[2vw] leading-[1.1] mx-auto max-md:w-[90%] font-mouse-memoirs">
-          <span ref={descRef} className="inline-block" style={{ opacity: 0 }}>
+        <p className="mx-auto mt-4 w-[min(40rem,90%)] font-mouse-memoirs text-xl leading-snug text-dark-red md:text-2xl">
+          <span ref={descRef} className="inline-block">
             {copy.about.body}
           </span>
         </p>

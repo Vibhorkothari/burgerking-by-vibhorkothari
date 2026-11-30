@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Modak, Mouse_Memoirs } from "next/font/google";
 import { buildThemeCss, getSiteConfig } from "@/config";
+import Navbar from "@/components/Navbar";
 import { SiteProvider } from "@/components/SiteProvider";
+import { CartProvider } from "@/lib/cart";
+import { CountryProvider } from "@/lib/country";
 import "./globals.css";
 
 const modak = Modak({
@@ -64,7 +68,29 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <style dangerouslySetInnerHTML={{ __html: buildThemeCss(config) }} />
-        <SiteProvider value={config}>{children}</SiteProvider>
+        <SiteProvider value={config}>
+          <CountryProvider>
+          <CartProvider>
+            <Navbar />
+            <div className="min-h-screen bg-beige pb-16 pt-28 text-dark-red md:pt-32">{children}</div>
+            <footer className="border-t border-black/10 bg-beige px-5 py-8 text-dark-red">
+              <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="font-modak text-2xl uppercase leading-none text-red">{config.brand.name}</p>
+                <nav className="flex flex-wrap gap-x-5 gap-y-2 font-mouse-memoirs text-lg uppercase">
+                  {config.copy.footer.navLinks.map((link) => (
+                    <Link key={link.href} href={link.href} className="hover:text-red">
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+              <p className="mx-auto mt-4 max-w-6xl font-mouse-memoirs text-sm uppercase tracking-[0.14em] text-dark-red/60">
+                © 2026 {config.brand.legalName}
+              </p>
+            </footer>
+          </CartProvider>
+          </CountryProvider>
+        </SiteProvider>
       </body>
     </html>
   );

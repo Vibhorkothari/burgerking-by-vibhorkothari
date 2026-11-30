@@ -1,7 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import { getSiteConfig } from "@/config";
-import { formatUsd } from "@/lib/api-base";
+import AddToTray from "@/components/AddToTray";
+import PageHeader from "@/components/PageHeader";
+import Price, { PriceNote } from "@/components/Price";
 import { fetchMenu } from "@/lib/api-fetch";
 import type { ApiMenuItem, MenuCategory } from "@/lib/api-types";
 
@@ -29,69 +30,66 @@ export default async function MenuPage() {
   const data = await fetchMenu();
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-8">
-      <div className="space-y-3 text-center">
-        <h1 className="text-balance font-modak text-red text-[clamp(2rem,5vw,3.5rem)] uppercase leading-[0.9]">
-          {brand.name} menu
-        </h1>
-        <p className="font-mouse-memoirs text60 text-black/75">
-          Pulled live from the Node API + MongoDB.{" "}
-          <Link href="/" className="text-red underline underline-offset-4">
-            Back home
-          </Link>
-        </p>
-      </div>
+    <main className="mx-auto flex max-w-6xl flex-col gap-14 px-5 py-6 sm:px-8">
+      <PageHeader
+        kicker={brand.navLogoLine2}
+        title="The menu"
+        lede="Pressed patties, crisp edges, and the sides that belong next to them. Prices are what you pay at the counter."
+      />
+      <PriceNote />
 
       {!data?.items?.length ? (
-        <div className="rounded-3xl border border-black/10 bg-white/60 p-8 text-center font-mouse-memoirs text60 text-black/70">
-          <p className="mb-2 font-modak text-xl uppercase text-red">
+        <div className="rounded-[1.75rem] border border-black/10 bg-white p-8 text-center font-mouse-memoirs text-xl text-dark-red/80 shadow-sm">
+          <p className="mb-2 font-modak text-2xl uppercase text-red">
             Menu unavailable
           </p>
-          <p>
-            Start MongoDB (<code className="rounded bg-black/5 px-1">docker compose up -d</code>),
-            run the API on port 4000, then from repo root:{" "}
-            <code className="rounded bg-black/5 px-1">npm run db:seed</code> (Mongo must be up first).
-          </p>
+          <p>The kitchen list is offline. Start the API and seed the database, then refresh.</p>
         </div>
       ) : (
-        <div className="flex flex-col gap-14">
+        <div className="flex flex-col gap-16">
           {groupByCategory(data.items).map(({ category, items }) =>
             items.length ? (
               <section key={category} className="space-y-6">
-                <h2 className="border-b border-black/10 pb-2 font-modak text-2xl uppercase tracking-wide text-red">
-                  {categoryLabel[category]}
-                </h2>
-                <ul className="grid gap-8 md:grid-cols-2">
+                <div className="flex items-end justify-between gap-4 border-b border-black/10 pb-3">
+                  <h2 className="font-modak text-3xl uppercase leading-none text-red">
+                    {categoryLabel[category]}
+                  </h2>
+                  <p className="font-mouse-memoirs text-lg uppercase tracking-[0.16em] text-mustard-dark">
+                    {items.length} {items.length === 1 ? "item" : "items"}
+                  </p>
+                </div>
+                <ul className="grid gap-5 sm:grid-cols-2">
                   {items.map((item) => (
                     <li
                       key={item._id}
-                      className="flex gap-4 overflow-hidden rounded-3xl border border-black/10 bg-white/70 p-4 shadow-sm"
+                      className="flex flex-col overflow-hidden rounded-[1.75rem] border border-black/10 bg-white shadow-[0_12px_32px_rgba(66,32,6,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(153,27,27,0.12)]"
                     >
-                      {item.imagePath ? (
-                        <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl">
+                      <div className="relative h-48 bg-mustard/30">
+                        {item.imagePath ? (
                           <Image
                             src={item.imagePath}
                             alt=""
                             fill
                             className="object-cover"
-                            sizes="112px"
+                            sizes="(min-width: 640px) 50vw, 100vw"
                           />
-                        </div>
-                      ) : (
-                        <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-mustard/30 px-2 text-center font-modak text-sm uppercase leading-none text-mustard-dark">
-                          {brand.navLogoLine1}
-                        </div>
-                      )}
-                      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-                        <p className="font-modak text-xl uppercase leading-tight text-red">
-                          {item.name}
+                        ) : (
+                          <div className="flex h-full items-center justify-center font-modak text-2xl uppercase text-mustard-dark">
+                            {brand.navLogoLine1}
+                          </div>
+                        )}
+                        <p className="absolute bottom-3 right-3 rounded-full bg-red px-3 py-1 font-mouse-memoirs text-lg text-beige shadow-md">
+                          <Price usdCents={item.priceCents} />
                         </p>
-                        <p className="font-mouse-memoirs text-[0.95em] leading-snug text-black/75">
+                      </div>
+                      <div className="flex flex-1 flex-col gap-2 p-5">
+                        <h3 className="font-modak text-2xl uppercase leading-none text-red">
+                          {item.name}
+                        </h3>
+                        <p className="font-mouse-memoirs text-lg leading-snug text-dark-red/75">
                           {item.description}
                         </p>
-                        <p className="font-mouse-memoirs text-lg font-semibold text-dark-red">
-                          {formatUsd(item.priceCents)}
-                        </p>
+                        <AddToTray id={item._id} name={item.name} priceCents={item.priceCents} />
                       </div>
                     </li>
                   ))}

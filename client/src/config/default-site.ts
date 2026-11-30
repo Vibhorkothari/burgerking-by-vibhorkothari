@@ -27,9 +27,9 @@ export const defaultSite: SiteConfig = {
     sparkleB: "#fecdd3",
   },
   seo: {
-    titleSuffix: "Smash burgers & big flavor",
+    titleSuffix: "Order smash burgers",
     description:
-      "Burger King by Vibhor Kothari — smash burgers, bold type, and a warm flat-top story. Order from the menu, browse spices, or say hello.",
+      "Burger King by Vibhor Kothari — order smash burgers, sides, and spices for pickup in India, Berlin, London, New York, Sydney, and Tokyo.",
     keywords:
       "smash burgers,burger king,vibhor kothari,burger restaurant,menu,spices,contact",
     ogImageAlt: "Burger King by Vibhor Kothari — smash burgers preview",
@@ -90,7 +90,7 @@ export const defaultSite: SiteConfig = {
           align: "items-end",
           rotate: "rotate-[7deg]",
           textAlign: "text-right",
-          desc: "Grilled to perfection juicy, smoky, unforgettable.",
+          desc: "Kreuzberg counter. Walk up, give the ticket, take the bag.",
         },
         {
           name: "LONDON",
@@ -99,7 +99,7 @@ export const defaultSite: SiteConfig = {
           align: "items-start",
           rotate: "-rotate-[7deg]",
           textAlign: "text-left",
-          desc: "Sun-ripened tomatoes that bring natural sweetness and balance.",
+          desc: "Soho counter. Same smash, held at the window until 23:00.",
         },
         {
           name: "NEW YORK",
@@ -108,7 +108,7 @@ export const defaultSite: SiteConfig = {
           align: "items-end",
           rotate: "rotate-[12deg]",
           textAlign: "text-right",
-          desc: "Rich, creamy cheese that folds into the story you are telling.",
+          desc: "East Village counter. Order ahead, pick it up hot.",
         },
         {
           name: "SYDNEY",
@@ -117,7 +117,7 @@ export const defaultSite: SiteConfig = {
           align: "items-start",
           rotate: "-rotate-[12deg]",
           textAlign: "text-left",
-          desc: "Grilled to perfection juicy, smoky, unforgettable.",
+          desc: "Surry Hills counter. The full menu, southern hours.",
         },
         {
           name: "TOKYO",
@@ -126,7 +126,16 @@ export const defaultSite: SiteConfig = {
           align: "items-end",
           rotate: "rotate-[6deg]",
           textAlign: "text-right",
-          desc: "Soft, toasted buns crafted to hold everything together.",
+          desc: "Shibuya counter. Call the ticket number and it’s yours.",
+        },
+        {
+          name: "INDIA",
+          img: "/img-webp/burger.webp",
+          position: "left-[8vw] top-[150vw]",
+          align: "items-start",
+          rotate: "-rotate-[4deg]",
+          textAlign: "text-left",
+          desc: "Mumbai counter. Same smash, priced in rupees.",
         },
       ],
     },
@@ -143,20 +152,21 @@ export const defaultSite: SiteConfig = {
       copyright: "portfolio project",
       navLinks: [
         { label: "Home", href: "/" },
-        { label: "Burgers", href: "/menu" },
+        { label: "Menu", href: "/menu" },
         { label: "Spices", href: "/spices" },
+        { label: "Locations", href: "/locations" },
         { label: "Contact", href: "/contact" },
       ],
     },
     nav: {
       burgersCtaHref: "/menu",
-      burgersCtaLabel: "Burgers",
+      burgersCtaLabel: "Order",
       menuCtaLabel: "Menu",
       menuItems: [
         { label: "Home", href: "/" },
-        { label: "About", href: "/#about" },
-        { label: "Our Spices", href: "/spices" },
-        { label: "Locations", href: "/#map-desktop" },
+        { label: "Menu", href: "/menu" },
+        { label: "Spices", href: "/spices" },
+        { label: "Locations", href: "/locations" },
         { label: "Contact", href: "/contact" },
       ],
     },

@@ -1,55 +1,28 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import gsap from "gsap";
+import { usePathname } from "next/navigation";
+import CountrySelect from "@/components/CountrySelect";
+import { useCart } from "@/lib/cart";
 import { useSite } from "./SiteProvider";
 
 export default function Navbar() {
   const { brand, copy } = useSite();
+  const { count } = useCart();
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!menuRef.current || !backdropRef.current) return;
-    if (menuOpen) {
-      gsap.to(backdropRef.current, {
-        opacity: 1,
-        duration: 0.3,
-        ease: "power2.out",
-        pointerEvents: "auto",
-      });
-      gsap.to(menuRef.current, {
-        opacity: 1,
-        scale: 1,
-        duration: 0.35,
-        ease: "back.out(1.7)",
-        pointerEvents: "auto",
-      });
-    } else {
-      gsap.to(backdropRef.current, {
-        opacity: 0,
-        duration: 0.25,
-        ease: "power2.in",
-        pointerEvents: "none",
-      });
-      gsap.to(menuRef.current, {
-        opacity: 0,
-        scale: 0.3,
-        duration: 0.25,
-        ease: "power2.in",
-        pointerEvents: "none",
-      });
-    }
-  }, [menuOpen]);
+    setMenuOpen(false);
+  }, [pathname]);
 
   return (
     <>
       <div
-        ref={backdropRef}
-        className="fixed inset-0 z-[998] bg-red/30 backdrop-blur-md"
-        style={{ opacity: 0, pointerEvents: "none" }}
+        className={`fixed inset-0 z-[998] bg-red/30 backdrop-blur-md transition-opacity duration-300 ${
+          menuOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
         aria-hidden
         onClick={() => setMenuOpen(false)}
       />
@@ -67,7 +40,20 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-[1vw] max-md:gap-[3vw]">
+          <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
+            {copy.nav.menuItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="font-mouse-memoirs text-lg uppercase tracking-wide text-dark-red transition hover:text-red"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <CountrySelect />
             <a
               data-cursor-hide
               className="font-mouse-memoirs flex items-center justify-center rounded-full bg-red px-4 py-2 text-[clamp(0.8rem,1.2vw,1.05rem)] uppercase tracking-wide text-beige transition-all duration-300 hover:scale-105 hover:bg-black sm:px-5"
@@ -86,7 +72,19 @@ export default function Navbar() {
               </span>
             </a>
 
-            <div className="relative">
+            <Link
+              href="/order"
+              className="relative rounded-full border border-black/15 px-4 py-2 font-mouse-memoirs text-[clamp(0.8rem,1.2vw,1.05rem)] uppercase tracking-wide text-dark-red transition hover:border-red hover:text-red"
+            >
+              Tray
+              {count > 0 ? (
+                <span className="ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-red px-1.5 text-sm text-beige">
+                  {count}
+                </span>
+              ) : null}
+            </Link>
+
+            <div className="relative lg:hidden">
               <button
                 type="button"
                 data-cursor-hide
@@ -135,26 +133,20 @@ export default function Navbar() {
               <div
                 id="main-menu"
                 role="menu"
-                ref={menuRef}
-                className="absolute right-0 top-[calc(100%+0.7rem)] w-[min(18rem,86vw)] rounded-3xl bg-red p-5 shadow-[0_16px_40px_rgba(27,27,27,.25)] sm:w-72"
-                style={{
-                  opacity: 0,
-                  scale: 0.3,
-                  transformOrigin: "top right",
-                  pointerEvents: "none",
-                }}
+                className={`absolute right-0 top-[calc(100%+0.7rem)] w-[min(18rem,86vw)] origin-top-right rounded-3xl bg-red p-5 shadow-[0_16px_40px_rgba(27,27,27,.25)] transition duration-200 sm:w-72 ${
+                  menuOpen ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
+                }`}
               >
                 <div className="flex flex-col gap-1.5">
                   {copy.nav.menuItems.map((item) => (
-                    <a
+                    <Link
                       key={item.label}
                       role="menuitem"
                       className="font-modak inline-block text-[1.65rem] uppercase leading-none text-beige transition-transform duration-300 hover:scale-105 hover:text-mustard sm:text-3xl"
                       href={item.href}
-                      onClick={() => setMenuOpen(false)}
                     >
                       {item.label}
-                    </a>
+                    </Link>
                   ))}
                 </div>
                 <div className="mt-4 border-t border-beige/20 pt-3">
@@ -166,12 +158,7 @@ export default function Navbar() {
             </div>
           </div>
         </div>
-
-        <div className="flex items-center justify-center gap-2 border-t border-black/10 bg-gradient-to-r from-red via-red to-mustard-dark/35 px-3 py-1.5 md:py-2">
-          <span className="px-3 text-center font-modak text-[clamp(0.62rem,2.2vw,0.95rem)] uppercase leading-none tracking-[0.08em] text-beige">
-            {brand.name}
-          </span>
-        </div>
+        <div className="h-1.5 bg-gradient-to-r from-red via-mustard to-mustard-dark" />
       </header>
     </>
   );

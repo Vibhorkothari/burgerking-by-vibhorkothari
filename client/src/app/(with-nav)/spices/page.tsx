@@ -1,12 +1,23 @@
-import Link from "next/link";
 import { getSiteConfig } from "@/config";
-import { formatUsd } from "@/lib/api-base";
+import AddToTray from "@/components/AddToTray";
+import PageHeader from "@/components/PageHeader";
+import Price, { PriceNote } from "@/components/Price";
 import { fetchSpices } from "@/lib/api-fetch";
 
 export const dynamic = "force-dynamic";
 
-function heatLabel(level: number): string {
-  return "🌶️".repeat(Math.min(5, Math.max(1, level)));
+function Heat({ level }: { level: number }) {
+  const filled = Math.min(5, Math.max(1, level));
+  return (
+    <span className="flex items-center gap-1.5" aria-label={`Heat ${filled} of 5`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <span
+          key={i}
+          className={`h-2.5 w-2.5 rounded-full ${i < filled ? "bg-red" : "bg-black/10"}`}
+        />
+      ))}
+    </span>
+  );
 }
 
 export default async function SpicesPage() {
@@ -14,48 +25,39 @@ export default async function SpicesPage() {
   const data = await fetchSpices();
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-8">
-      <div className="space-y-3 text-center">
-        <h1 className="text-balance font-modak text-red text-[clamp(2rem,5vw,3.5rem)] uppercase leading-[0.9]">
-          {brand.name} spices
-        </h1>
-        <p className="font-mouse-memoirs text60 text-black/75">
-          Rubs and finishing salts from MongoDB via the Node API.{" "}
-          <Link href="/" className="text-red underline underline-offset-4">
-            Home
-          </Link>
-        </p>
-      </div>
+    <main className="mx-auto flex max-w-5xl flex-col gap-12 px-5 py-6 sm:px-8">
+      <PageHeader
+        kicker={brand.navLogoLine2}
+        title="The spice rack"
+        lede="Rubs and finishing salts for the crust. A few shakes after the flip is the whole trick."
+      />
+      <PriceNote />
 
       {!data?.items?.length ? (
-        <div className="rounded-3xl border border-black/10 bg-white/60 p-8 text-center font-mouse-memoirs text60 text-black/70">
-          <p className="mb-2 font-modak text-xl uppercase text-red">
-            Spices unavailable
-          </p>
-          <p>
-            Ensure MongoDB is running, API is up, then from repo root:{" "}
-            <code className="rounded bg-black/5 px-1">npm run db:seed</code>.
-          </p>
+        <div className="rounded-[1.75rem] border border-black/10 bg-white p-8 text-center font-mouse-memoirs text-xl text-dark-red/80 shadow-sm">
+          <p className="mb-2 font-modak text-2xl uppercase text-red">Spices unavailable</p>
+          <p>The rack is empty until the API is running and the database is seeded.</p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-6">
+        <ul className="grid gap-5 sm:grid-cols-2">
           {data.items.map((item) => (
             <li
               key={item._id}
-              className="rounded-3xl border border-black/10 bg-white/70 p-6 shadow-sm"
+              className="flex flex-col gap-3 rounded-[1.75rem] border border-black/10 bg-white p-6 shadow-[0_12px_32px_rgba(66,32,6,0.06)]"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-modak text-2xl uppercase text-red">{item.name}</p>
-                <p className="font-mouse-memoirs text-lg font-semibold text-dark-red">
-                  {formatUsd(item.priceCents)}
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="font-modak text-[1.7rem] uppercase leading-none text-red">
+                  {item.name}
+                </h2>
+                <p className="shrink-0 rounded-full bg-mustard px-3 py-1 font-mouse-memoirs text-lg text-dark-red">
+                  <Price usdCents={item.priceCents} />
                 </p>
               </div>
-              <p className="mt-1 text-lg" title={`Heat ${item.heatLevel}/5`}>
-                {heatLabel(item.heatLevel)}
-              </p>
-              <p className="mt-2 font-mouse-memoirs text60 leading-relaxed text-black/80">
+              <Heat level={item.heatLevel} />
+              <p className="font-mouse-memoirs text-xl leading-snug text-dark-red/80">
                 {item.description}
               </p>
+              <AddToTray id={`spice-${item._id}`} name={item.name} priceCents={item.priceCents} />
             </li>
           ))}
         </ul>
