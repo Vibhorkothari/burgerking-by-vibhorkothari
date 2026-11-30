@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Burger King by Vibhor Kothari — smash landing demo
 
-## Getting Started
+**Theming:** defaults live in [`client/src/config/default-site.ts`](client/src/config/default-site.ts) (copy, cities, nav, SEO, asset paths, palette). [`getSiteConfig()`](client/src/config/get-site-config.ts) merges optional `NEXT_PUBLIC_*` overrides — use **`client/.env`** for the Next app (see [`.env.example`](.env.example)). At runtime, [`buildThemeCss`](client/src/config/theme-css.ts) injects `:root` variables (same names as `client/src/app/globals.css` `@theme`). Client sections use `useSite()` from [`SiteProvider`](client/src/components/SiteProvider.tsx) in `client/src/app/layout.tsx`. [`client/src/lib/brand.ts`](client/src/lib/brand.ts) re-exports a build-time snapshot.
 
-First, run the development server:
+**Layout:** Next.js app lives in [`client/`](client/); API in [`server/`](server/).
+
+**Current look:** warm cream paper, brick-red brand, gold accents (defaults in `default-site.ts`). **Animations are unchanged** (GSAP, ScrollTrigger, stickers, custom cursor).
+
+## Backend (Node.js + MongoDB)
+
+The REST API lives in [`server/`](server/) (Express, Mongoose). It exposes:
+
+| Method | Path | Description |
+|--------|------|--------------|
+| `GET` | `/health` | Liveness |
+| `GET` | `/menu` | Active menu items |
+| `GET` | `/spices` | Active spice products |
+| `POST` | `/contact` | JSON body `{ name, email, message }` → saved in MongoDB |
+
+**Local setup**
+
+1. Copy env: [`.env.example`](.env.example) → **`client/.env`** (Next / public vars) and [`server/env.example`](server/env.example) → **`server/.env`** (API + `MONGODB_URI`).
+2. Install dependencies:
+
+   ```bash
+   npm install
+   npm install --prefix client
+   npm install --prefix server
+   ```
+
+3. Start MongoDB, e.g. `npm run db:up` (uses [`docker-compose.yml`](docker-compose.yml)) or your own cluster URI in `server/.env`.
+4. Seed the database: `npm run db:seed` (if Mongo just started, wait a few seconds and run again if it errors). Or one shot: `npm run setup` (starts Docker Mongo then seeds).
+5. Run **Next + API** from the repo root:
+
+   ```bash
+   npm run dev
+   ```
+
+   - Site: [http://localhost:3000](http://localhost:3000)  
+   - API: [http://127.0.0.1:4000/health](http://127.0.0.1:4000/health)
+
+`npm run start` runs the Next production server only. After `npm run build` (and `npm install --prefix server`), run **Next + API** together with `npm run start:all`.
+
+`API_URL` / `NEXT_PUBLIC_API_URL` (see `.env.example`) must point at the API if it is not on `127.0.0.1:4000`.
+
+## Getting Started (frontend only)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install --prefix client
+npm run dev:web
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Menu, spices, and contact pages need the API + MongoDB for full data (see above).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Fonts load via [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) (Modak, Mouse Memoirs).
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set the project **Root Directory** to `client` and mirror your `client/.env` variables in the Vercel dashboard. See [Next.js deployment](https://nextjs.org/docs/app/building-your-application/deploying).

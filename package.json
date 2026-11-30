@@ -3,24 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.2.6",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "dev": "concurrently -k -n web,api -c blue,magenta \"npm run dev --prefix client\" \"npm run dev --prefix server\"",
+    "dev:web": "npm run dev --prefix client",
+    "dev:api": "npm run dev --prefix server",
+    "build": "npm run build --prefix client",
+    "start": "npm run start --prefix client",
+    "start:all": "concurrently -n web,api -c blue,magenta \"npm run start --prefix client\" \"npm run start --prefix server\"",
+    "lint": "npm run lint --prefix client",
+    "db:up": "docker compose up -d mongo",
+    "db:seed": "npm run seed --prefix server",
+    "setup": "npm run db:up && npm run db:seed"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.6",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "concurrently": "^9.1.2"
   }
 }
